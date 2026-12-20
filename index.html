@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FATTY TOP UP — Instant Game Top-Up Demo</title>
+  <title>FATTY TOP UP — Instant Game Top-Up </title>
   <style>
     :root {
       --bg: #0f1117;
@@ -93,10 +93,10 @@
   <script>
     const GAMES = [
       { id: "freefire", name: "Free Fire", sub: "UID Top-Up", idLabel: "Player UID", needsZone: false, packs: [
-        { label: "115 Diamonds", bonus: "+11 Bonus", price: 115 },
-        { label: "240 Diamonds", bonus: "+24 Bonus", price: 235 },
-        { label: "610 Diamonds", bonus: "+61 Bonus", price: 590 },
-        { label: "1,240 Diamonds", bonus: "+124 Bonus", price: 1180 },
+        { label: "115 Diamonds, price: 115 },
+        { label: "240 Diamonds, price: 235 },
+        { label: "610 Diamonds, price: 590 },
+        { label: "1,240 Diamonds, price: 1180 },
         { label: "Weekly Membership", bonus: "450 Total", price: 220 }
       ]},
       { id: "pubgm", name: "PUBG Mobile", sub: "Global UC", idLabel: "Character ID", needsZone: false, packs: [
@@ -113,11 +113,7 @@
       ]}
     ];
     const PAYMENTS = [
-      { id: "esewa", name: "eSewa", sub: "Instant wallet" },
-      { id: "khalti", name: "Khalti", sub: "Wallet & banking" },
-      { id: "imepay", name: "IME Pay", sub: "Mobile wallet" },
-      { id: "connectips", name: "connectIPS", sub: "Direct bank" }
-    ];
+      { id: "9700727545", name: "Yasoda Kumari ganesh", sub: "Instant wallet" },
     const state = { game: GAMES[0], pack: GAMES[0].packs[0], payment: PAYMENTS[0], orders: [] };
     const el = (id) => document.getElementById(id);
     function renderGames() {
