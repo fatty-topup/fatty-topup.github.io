@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FATTY TOP UP — Instant Game Top-Up Demo</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #181b25;
+      --surface-alt: #212635;
+      --border: #2d3347;
+      --text: #f3f5fa;
+      --muted: #9aa3b8;
+      --accent: #ff7a18;
+      --accent-hover: #ff923f;
+      --ok: #22c55e;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; min-height: 100vh; }
+    header { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
+    .nav { max-width: 1080px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; letter-spacing: 0.03em; }
+    .brand-badge { background: var(--accent); color: #111; padding: 4px 8px; border-radius: 8px; font-size: 0.8rem; font-weight: 900; }
+    .demo-pill { font-size: 0.78rem; color: var(--muted); border: 1px solid var(--border); padding: 4px 10px; border-radius: 999px; }
+    main { max-width: 1080px; margin: 0 auto; padding: 24px 20px 48px; display: grid; grid-template-columns: 1.55fr 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 820px) { main { grid-template-columns: 1fr; } }
+    .stack { display: grid; gap: 18px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+    .step-title { display: flex; align-items: center; gap: 10px; font-size: 1rem; font-weight: 700; margin-bottom: 14px; }
+    .step-num { width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: #111; display: inline-grid; place-items: center; font-size: 0.8rem; font-weight: 800; }
+    .games-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; }
+    .option-btn { background: var(--surface-alt); border: 1.5px solid var(--border); border-radius: 10px; padding: 12px; color: var(--text); text-align: left; cursor: pointer; transition: border-color 0.15s, transform 0.1s; font: inherit; }
+    .option-btn:hover { border-color: var(--accent); }
+    .option-btn.active { border-color: var(--accent); background: rgba(255, 122, 24, 0.12); }
+    .game-name { font-weight: 700; font-size: 0.94rem; display: block; }
+    .game-sub { color: var(--muted); font-size: 0.78rem; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 520px) { .field-row { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; }
+    input { width: 100%; background: var(--surface-alt); border: 1.5px solid var(--border); border-radius: 9px; padding: 10px 12px; color: var(--text); font: inherit; font-size: 0.94rem; }
+    input:focus { outline: none; border-color: var(--accent); }
+    .packs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 10px; }
+    .pack-amount { font-weight: 700; font-size: 0.95rem; display: block; }
+    .pack-price { color: var(--accent); font-weight: 700; font-size: 0.86rem; margin-top: 4px; display: block; }
+    .pack-bonus { color: var(--ok); font-size: 0.74rem; display: block; }
+    .pay-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .summary { position: sticky; top: 76px; }
+    .summary-row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
+    .summary-row span:first-child { color: var(--muted); }
+    .summary-total { display: flex; justify-content: space-between; align-items: baseline; margin: 14px 0 16px; font-size: 1.1rem; font-weight: 800; }
+    .summary-total .amount { color: var(--accent); font-size: 1.3rem; }
+    .cta { width: 100%; background: var(--accent); color: #111; border: none; border-radius: 10px; padding: 12px 16px; font: inherit; font-weight: 800; font-size: 0.98rem; cursor: pointer; }
+    .cta:hover { background: var(--accent-hover); }
+    .error { color: #ff6b6b; font-size: 0.84rem; margin-top: 10px; min-height: 1.2em; }
+    .history { margin-top: 18px; border-top: 1px solid var(--border); padding-top: 14px; }
+    .history h3 { font-size: 0.88rem; color: var(--muted); margin-bottom: 8px; }
+    .history-item { font-size: 0.82rem; background: var(--surface-alt); border-radius: 8px; padding: 8px 10px; margin-bottom: 6px; display: flex; justify-content: space-between; gap: 8px; }
+    dialog { margin: auto; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; max-width: 400px; width: calc(100% - 32px); }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
+    .receipt-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--surface-alt); padding: 8px 10px; border-radius: 8px; margin: 12px 0; font-size: 0.88rem; color: var(--ok); }
+  </style>
+</head>
+<body>
+  <header><div class="nav"><div class="brand"><span class="brand-badge">FT</span><span>FATTY TOP UP</span></div><span class="demo-pill">Interactive Prototype · NPR</span></div></header>
+  <main>
+    <div class="stack">
+      <section class="card"><h2 class="step-title"><span class="step-num">1</span> Select Game</h2><div class="games-grid" id="gamesGrid"></div></section>
+      <section class="card"><h2 class="step-title"><span class="step-num">2</span> Enter Player Details</h2><div class="field-row"><div><label for="playerId" id="playerIdLabel">Player UID</label><input id="playerId" type="text" placeholder="e.g. 1849203841" /></div><div id="zoneWrap"><label for="zoneId">Zone / Server ID</label><input id="zoneId" type="text" placeholder="e.g. 2045" /></div></div></section>
+      <section class="card"><h2 class="step-title"><span class="step-num">3</span> Choose Top-Up Pack</h2><div class="packs-grid" id="packsGrid"></div></section>
+      <section class="card"><h2 class="step-title"><span class="step-num">4</span> Payment Method</h2><div class="pay-grid" id="payGrid"></div></section>
+    </div>
+    <aside class="card summary">
+      <h2 class="step-title">Order Summary</h2>
+      <div class="summary-row"><span>Game</span><strong id="sumGame">—</strong></div>
+      <div class="summary-row"><span>Account</span><strong id="sumAccount">Not entered</strong></div>
+      <div class="summary-row"><span>Package</span><strong id="sumPack">—</strong></div>
+      <div class="summary-row"><span>Payment</span><strong id="sumPay">—</strong></div>
+      <div class="summary-total"><span>Total</span><span class="amount" id="sumTotal">Rs. 0</span></div>
+      <button class="cta" id="buyBtn" type="button">Complete Demo Top-Up</button>
+      <p class="error" id="errorMsg" role="alert"></p>
+      <div class="history" id="historyWrap" hidden><h3>Recent Demo Orders</h3><div id="historyList"></div></div>
+    </aside>
+  </main>
+  <dialog id="receiptDialog">
+    <h2 style="margin-bottom: 6px;">Demo Order Confirmed</h2>
+    <p style="color: var(--muted); font-size: 0.9rem;">No real payment was charged. This simulates instant fulfillment.</p>
+    <div class="receipt-code" id="receiptCode"></div>
+    <p id="receiptText" style="font-size: 0.9rem; margin-bottom: 16px;"></p>
+    <button class="cta" id="closeDialog" type="button">Done</button>
+  </dialog>
+  <script>
+    const GAMES = [
+      { id: "freefire", name: "Free Fire", sub: "UID Top-Up", idLabel: "Player UID", needsZone: false, packs: [
+        { label: "115 Diamonds", bonus: "+11 Bonus", price: 115 },
+        { label: "240 Diamonds", bonus: "+24 Bonus", price: 235 },
+        { label: "610 Diamonds", bonus: "+61 Bonus", price: 590 },
+        { label: "1,240 Diamonds", bonus: "+124 Bonus", price: 1180 },
+        { label: "Weekly Membership", bonus: "450 Total", price: 220 }
+      ]},
+      { id: "pubgm", name: "PUBG Mobile", sub: "Global UC", idLabel: "Character ID", needsZone: false, packs: [
+        { label: "60 UC", bonus: "", price: 135 },
+        { label: "325 UC", bonus: "+25 Bonus", price: 660 },
+        { label: "660 UC", bonus: "+60 Bonus", price: 1310 },
+        { label: "1,800 UC", bonus: "+300 Bonus", price: 3250 }
+      ]},
+      { id: "mlbb", name: "Mobile Legends", sub: "ID + Zone", idLabel: "User ID", needsZone: true, packs: [
+        { label: "86 Diamonds", bonus: "78 + 8", price: 210 },
+        { label: "172 Diamonds", bonus: "156 + 16", price: 415 },
+        { label: "257 Diamonds", bonus: "234 + 23", price: 615 },
+        { label: "706 Diamonds", bonus: "625 + 81", price: 1620 }
+      ]}
+    ];
+    const PAYMENTS = [
+      { id: "esewa", name: "eSewa", sub: "Instant wallet" },
+      { id: "khalti", name: "Khalti", sub: "Wallet & banking" },
+      { id: "imepay", name: "IME Pay", sub: "Mobile wallet" },
+      { id: "connectips", name: "connectIPS", sub: "Direct bank" }
+    ];
+    const state = { game: GAMES[0], pack: GAMES[0].packs[0], payment: PAYMENTS[0], orders: [] };
+    const el = (id) => document.getElementById(id);
+    function renderGames() {
+      el("gamesGrid").innerHTML = "";
+      GAMES.forEach((game) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `option-btn ${state.game.id === game.id ? "active" : ""}`;
+        btn.innerHTML = `<span class="game-name">${game.name}</span><span class="game-sub">${game.sub}</span>`;
+        btn.onclick = () => { state.game = game; state.pack = game.packs[0]; el("playerIdLabel").textContent = game.idLabel; el("zoneWrap").style.display = game.needsZone ? "block" : "none"; renderGames(); renderPacks(); renderSummary(); };
+        el("gamesGrid").appendChild(btn);
+      });
+      el("zoneWrap").style.display = state.game.needsZone ? "block" : "none";
+    }
+    function renderPacks() {
+      el("packsGrid").innerHTML = "";
+      state.game.packs.forEach((pack) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `option-btn ${state.pack.label === pack.label ? "active" : ""}`;
+        btn.innerHTML = `<span class="pack-amount">${pack.label}</span>${pack.bonus ? `<span class="pack-bonus">${pack.bonus}</span>` : ""}<span class="pack-price">Rs. ${pack.price.toLocaleString()}</span>`;
+        btn.onclick = () => { state.pack = pack; renderPacks(); renderSummary(); };
+        el("packsGrid").appendChild(btn);
+      });
+    }
+    function renderPayments() {
+      el("payGrid").innerHTML = "";
+      PAYMENTS.forEach((pay) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `option-btn ${state.payment.id === pay.id ? "active" : ""}`;
+        btn.innerHTML = `<span class="game-name">${pay.name}</span><span class="game-sub">${pay.sub}</span>`;
+        btn.onclick = () => { state.payment = pay; renderPayments(); renderSummary(); };
+        el("payGrid").appendChild(btn);
+      });
+    }
+    function getAccountLabel() {
+      const uid = el("playerId").value.trim(), zone = el("zoneId").value.trim();
+      if (!uid) return "";
+      return state.game.needsZone && zone ? `${uid} (${zone})` : uid;
+    }
+    function renderSummary() {
+      el("sumGame").textContent = state.game.name;
+      el("sumAccount").textContent = getAccountLabel() || "Not entered";
+      el("sumPack").textContent = state.pack.label;
+      el("sumPay").textContent = state.payment.name;
+      el("sumTotal").textContent = `Rs. ${state.pack.price.toLocaleString()}`;
+    }
+    el("playerId").addEventListener("input", renderSummary);
+    el("zoneId").addEventListener("input", renderSummary);
+    el("buyBtn").addEventListener("click", () => {
+      const uid = el("playerId").value.trim(), zone = el("zoneId").value.trim();
+      if (!uid) { el("errorMsg").textContent = `Please enter your ${state.game.idLabel}.`; return; }
+      if (state.game.needsZone && !zone) { el("errorMsg").textContent = "Please enter your Zone / Server ID."; return; }
+      el("errorMsg").textContent = "";
+      const ref = `FT-${Date.now().toString().slice(-6)}`, account = getAccountLabel();
+      state.orders.unshift({ ref, game: state.game.name, pack: state.pack.label, price: state.pack.price });
+      el("receiptCode").textContent = `Order Ref: ${ref}`;
+      el("receiptText").textContent = `${state.pack.label} for ${state.game.name} (${account}) via ${state.payment.name} — Rs. ${state.pack.price.toLocaleString()}.`;
+      el("receiptDialog").showModal();
+      el("historyWrap").hidden = false;
+      el("historyList").innerHTML = state.orders.slice(0, 4).map((o) => `<div class="history-item"><span>${o.ref} · ${o.game} (${o.pack})</span><strong>Rs. ${o.price.toLocaleString()}</strong></div>`).join("");
+    });
+    el("closeDialog").addEventListener("click", () => el("receiptDialog").close());
+    renderGames(); renderPacks(); renderPayments(); renderSummary();
+  </script>
+</body>
+</html>
